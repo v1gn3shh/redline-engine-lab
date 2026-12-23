@@ -18,7 +18,7 @@
   <div class="hud-bottom"><span id="hud-mode"></span><span id="hud-event"></span><span id="hemi-boost" title="Turbo boost pressure" hidden>0 psi</span><div class="hud-units" role="group" aria-label="Speed units"><button type="button" id="hud-kmh">km/h</button><button type="button" id="hud-mph">mph</button></div></div>
 </div><div class="barline"><span>THROTTLE</span><span id="throttle">0%</span></div><div class="bar"><span id="fill"></span></div><div class="gear-row"><span class="label">GEAR SELECTOR</span><div class="gear-controls"><button id="down" aria-label="Shift down">−</button><span class="gear" id="gear">N</span><button id="up" aria-label="Shift up">+</button></div></div><div class="transmission"><span class="label" id="transmission-label">TRANSMISSION</span><div class="mode-switch" role="group" aria-labelledby="transmission-label"><button id="manual" aria-pressed="true">Manual</button><button id="automatic" aria-pressed="false">Automatic</button></div></div><div id="shift-program" class="transmission" hidden><span class="label" id="program-label">SHIFT PROGRAM</span><div class="mode-switch" role="group" aria-labelledby="program-label"><button id="eco" aria-pressed="true">Eco</button><button id="sport" aria-pressed="false">Sport</button></div></div><button class="start" id="start">START ENGINE</button><div class="pedals"><button class="pedal brake" id="brake" aria-keyshortcuts="ArrowDown">BRAKE</button><button class="pedal" id="pedal" aria-keyshortcuts="Space">ACCELERATE</button></div><p class="hint">Hold either pedal, or use Space to accelerate and ↓ to brake.</p></section></div><section class="collection"><div class="section-head"><h2>CHOOSE YOUR ENGINE</h2><span class="label">04 CONFIGURATIONS</span></div><div class="engines" id="engines"></div><p class="note">The V10 uses engine recordings. The twin-turbo HEMI models exhaust pulses, compressor whistle and boost release. The V8 and inline-six use a cylinder and exhaust simulation adapted from <a href="https://github.com/Antonio-R1/engine-sound-generator">Antonio-R1’s MIT-licensed engine sound generator</a>. V8 and inline-six redlines are exaggerated for this simulator. The analog dials retain their original printed scales. Auxiliary gauges simulate a warmed-up car.</p></section><details style="margin:1rem 0;color:#abb3ae;font-size:12px"><summary>Engine recording credits</summary><p>Stationary revs by Altair78. <a style="color:inherit" href="https://commons.wikimedia.org/wiki/File:Lexus_LFA_revving_1LR-GUE_(2009).ogg">Original recording</a> · <a style="color:inherit" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p><p>Goodwood acceleration by Ed Pond (Edvvc). <a style="color:inherit" href="https://commons.wikimedia.org/wiki/File:Lexus_LF-A.ogg">Original recording</a> · <a style="color:inherit" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p><p>Adapted to mono, pitch-aligned, levelled and looped. Adapted V10 audio licensed under <a style="color:inherit" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></details></main><script>
 const introScreen=document.getElementById('intro-screen'),introEnter=document.getElementById('intro-enter');let introSeen=false;try{introSeen=sessionStorage.getItem('redline-intro-seen')==='yes'}catch{}const introPageSections=document.querySelectorAll('body > header, body > main');if(introSeen){introScreen.hidden=true}else{introPageSections.forEach(section=>section.inert=true);document.body.style.overflow='hidden';introEnter.focus({preventScroll:true})}introEnter.addEventListener('click',()=>{try{sessionStorage.setItem('redline-intro-seen','yes')}catch{}document.body.style.overflow='';introPageSections.forEach(section=>section.inert=false);introScreen.classList.add('is-leaving');setTimeout(()=>{introScreen.hidden=true;document.getElementById('start').focus({preventScroll:true})},550)});
-const configs=[{name:'V8',desc:'Cross-plane · 6.2L',detail:'8 CYLINDERS / NATURALLY ASPIRATED',max:14000,cyl:8,idle:750},{name:'V10',desc:'Lexus LFA · 4.8L',detail:'10 CYLINDERS / NATURALLY ASPIRATED',max:9000,cyl:10,idle:850},{name:'HEMI V8',desc:'6.4L · Twin turbo',detail:'CROSS-PLANE V8 / TWIN TURBO',max:6500,idle:760,cyl:8},{name:'INLINE 6',desc:'RB26-inspired · 2.6L',detail:'6 CYLINDERS / TURBOCHARGED',max:13500,cyl:6,idle:700}];let idx=0,on=false,held=false,rpm=0,th=0,gear=0,speed=0; // Audio generator: Antonio-R1, MIT License (license text below).
+const configs=[{name:'V8',desc:'Cross-plane · 6.2L',detail:'8 CYLINDERS / NATURALLY ASPIRATED',max:7000,cyl:8,idle:750},{name:'V10',desc:'Lexus LFA · 4.8L',detail:'10 CYLINDERS / NATURALLY ASPIRATED',max:9000,cyl:10,idle:850},{name:'HEMI V8',desc:'6.4L · Twin turbo',detail:'CROSS-PLANE V8 / TWIN TURBO',max:6500,idle:760,cyl:8},{name:'INLINE 6',desc:'RB26-inspired · 2.6L',detail:'6 CYLINDERS / TURBOCHARGED',max:8000,cyl:6,idle:700}];let idx=0,on=false,held=false,rpm=0,th=0,gear=0,speed=0; // Audio generator: Antonio-R1, MIT License (license text below).
 function registerEngines(AudioWorkletProcessor, registerProcessor, sampleRate) {
 
 /*
@@ -576,6 +576,7 @@ let audioContext, engineSource, engineGain, audioVersion=0, workletReady;
 const channelLevels = [.12, .18, .65];
 
 let motionSound, hemiPedalDown=false;
+let exhaustColour, crankLeft=0;
 // Charge builds over time under sustained load. The narrow compressor tone
 // rides over a broader intake rush; only stored boost can produce a dump.
 function createHemiTurbo(context,noise,output) {
@@ -673,6 +674,85 @@ function createMotionSound(context, output, selected) {
       twins?.stop(); source.stop(); source.disconnect(); roadGain.disconnect(); ventGain?.disconnect();
     }
   };
+}
+
+// Exhaust character layered over each engine voice, in the same order as configs.
+// peaks: [Hz, dB, Q] resonances of the pipes and body. pops: overrun loudness.
+const exhaustTone = [
+  {peaks:[[95,5,1.1],[430,3.5,1.4]], drive:3.0, pops:.55, popHz:240},
+  {peaks:[[330,2,1],[2400,4,1.2]],   drive:2.0, pops:.35, popHz:620},
+  {peaks:[[80,6,1.1],[300,3,1.3]],   drive:2.6, pops:.40, popHz:190},
+  {peaks:[[150,4,1.1],[1200,3.5,1.3]], drive:3.2, pops:.65, popHz:420}
+];
+function createExhaustColour(context,input,output,selected) {
+  const tone=exhaustTone[selected], nodes=[];
+  const add=node=>{nodes.push(node);return node;};
+  let last=input;
+  for(const [hz,db,q] of tone.peaks) {
+    const peak=add(context.createBiquadFilter());
+    peak.type='peaking';peak.frequency.value=hz;peak.gain.value=db;peak.Q.value=q;
+    last.connect(peak);last=peak;
+  }
+  // Unity gain for quiet signals; loud pulses flatten and gain harmonics.
+  const shaper=add(context.createWaveShaper()), curve=new Float32Array(2049);
+  for(let i=0;i<curve.length;i++) curve[i]=Math.tanh(tone.drive*(i/1024-1))/tone.drive;
+  shaper.curve=curve;shaper.oversample='2x';
+  const muffle=add(context.createBiquadFilter());
+  muffle.type='lowpass';muffle.frequency.value=2500;muffle.Q.value=.5;
+  last.connect(shaper);shaper.connect(muffle);muffle.connect(output);
+
+  // Unburnt fuel firing in the exhaust: a short, decaying crack of noise.
+  const crack=context.createBuffer(1,Math.round(context.sampleRate*.07),context.sampleRate);
+  const data=crack.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*Math.exp(-i/(context.sampleRate*.011));
+  function pop(strength) {
+    const source=context.createBufferSource(), band=context.createBiquadFilter(), gain=context.createGain();
+    source.buffer=crack;
+    source.playbackRate.value=.7+Math.random()*.7;
+    band.type='bandpass';band.frequency.value=tone.popHz*(.7+Math.random()*.8);band.Q.value=.8;
+    gain.gain.value=tone.pops*strength;
+    source.connect(band);band.connect(gain);gain.connect(output);
+    source.onended=()=>{source.disconnect();band.disconnect();gain.disconnect();};
+    source.start();
+  }
+  let loadedRevs=0, overrun=0, wait=0;
+  return {
+    update(dt,rpm,load,max) {
+      const n=Math.min(1,rpm/max), now=context.currentTime;
+      muffle.frequency.setTargetAtTime(1700+3300*n+9000*load,now,.05);
+      // Remember how hard the engine was just working, fading over a moment.
+      loadedRevs=Math.max(loadedRevs*Math.exp(-dt/.35),load>.6?n:0);
+      if(load>.15) { overrun=0; return; }
+      if(loadedRevs>.4) { overrun=.5+.9*loadedRevs; loadedRevs=0; wait=.06; }
+      if(overrun<=0 || n<.22) return;
+      overrun-=dt;wait-=dt;
+      if(wait<=0) {
+        pop(Math.min(1,overrun)*(.5+Math.random()*.5));
+        wait=.035+Math.random()*Math.random()*.22;
+      }
+    },
+    stop() { input.disconnect(); nodes.forEach(node=>node.disconnect()); }
+  };
+}
+
+// Starter motor: a geared whine that sags each time a piston comes up on compression.
+function playStarter(context,output,seconds) {
+  const now=context.currentTime, motor=context.createOscillator(), chug=context.createOscillator();
+  const depth=context.createGain(), body=context.createGain(), band=context.createBiquadFilter();
+  const level=context.createGain();
+  motor.type='sawtooth';motor.frequency.setValueAtTime(150,now);
+  motor.frequency.linearRampToValueAtTime(215,now+seconds);
+  chug.type='sine';chug.frequency.value=11;
+  depth.gain.value=.45;body.gain.value=.55;
+  band.type='bandpass';band.frequency.value=700;band.Q.value=.9;
+  level.gain.setValueAtTime(0,now);
+  level.gain.linearRampToValueAtTime(.16,now+.03);
+  level.gain.setValueAtTime(.16,now+seconds-.08);
+  level.gain.linearRampToValueAtTime(0,now+seconds);
+  chug.connect(depth);depth.connect(body.gain);
+  motor.connect(band);band.connect(body);body.connect(level);level.connect(output);
+  motor.onended=()=>{motor.disconnect();chug.disconnect();level.disconnect();};
+  motor.start(now);chug.start(now);motor.stop(now+seconds);chug.stop(now+seconds);
 }
 
 function loadAudioThread(context) {
@@ -792,7 +872,7 @@ async function audioStart(){
     });
   }
   master.connect(filter);
-  filter.connect(compressor);
+  const colour=createExhaustColour(audioContext,filter,compressor,selected);
   if(selected===2) {
     // Leave room for the short blow-off burst over the loaded exhaust.
     const output=audioContext.createGain();
@@ -802,7 +882,8 @@ async function audioStart(){
   } else {
     compressor.connect(audioContext.destination);
   }
-  engineSource=voice;engineGain=master;motionSound=createMotionSound(audioContext,compressor,selected);$('state').textContent='●  ENGINE RUNNING';
+  engineSource=voice;engineGain=master;motionSound=createMotionSound(audioContext,compressor,selected);exhaustColour=colour;
+  if(crankLeft>0) playStarter(audioContext,compressor,crankLeft);$('state').textContent='●  ENGINE RUNNING';
   if (useAudioThread && voice.node.port) {
     voice.node.onprocessorerror = () => {
       if (!on || engineSource!==voice) return;
@@ -823,7 +904,7 @@ async function audioStart(){
    }
  }
 }
-function audioStop(){$('hemi-boost').textContent='0 psi';hemiPedalDown=false;atLimitFor=0;audioVersion++;shiftState=null;motionSound?.stop();motionSound=null;if(engineGain){engineGain.disconnect();engineGain=null;}if(engineSource){engineSource.stop();engineSource=null;}}
+function audioStop(){$('hemi-boost').textContent='0 psi';hemiPedalDown=false;atLimitFor=0;audioVersion++;shiftState=null;motionSound?.stop();motionSound=null;exhaustColour?.stop();exhaustColour=null;if(engineGain){engineGain.disconnect();engineGain=null;}if(engineSource){engineSource.stop();engineSource=null;}}
 /*
 MIT License
 
@@ -1090,7 +1171,7 @@ function renderClusters(){
 $('cluster').onchange=buildHud;
 $('hud-kmh').onclick=()=>{miles=false;buildHud();};
 $('hud-mph').onclick=()=>{miles=true;buildHud();};
-function renderEngines(){window.setEngineModel?.(idx);$('engines').innerHTML=configs.map((c,i)=>`<button class="engine-btn ${i===idx?'selected':''}" data-i="${i}"><strong>${c.name}</strong><small>${c.desc}</small></button>`).join('');document.querySelectorAll('.engine-btn').forEach(b=>b.onclick=()=>{idx=+b.dataset.i;gear=Math.min(gear,transmissions[idx].ratios.length);showGear();rpm=Math.min(rpm,configs[idx].max);audioStop();if(on)audioStart();renderEngines();renderClusters();$('visdetail').textContent=configs[idx].detail})}$('start').onclick=()=>{on=!on;if(on)audioStart();else {held=false; audioStop(); release();}$('start').textContent=on?'STOP ENGINE':'START ENGINE';$('start').classList.toggle('on',on);if(!on)$('state').textContent='●  ENGINE OFF'};let braking=false;
+function renderEngines(){window.setEngineModel?.(idx);$('engines').innerHTML=configs.map((c,i)=>`<button class="engine-btn ${i===idx?'selected':''}" data-i="${i}"><strong>${c.name}</strong><small>${c.desc}</small></button>`).join('');document.querySelectorAll('.engine-btn').forEach(b=>b.onclick=()=>{idx=+b.dataset.i;gear=Math.min(gear,transmissions[idx].ratios.length);showGear();rpm=Math.min(rpm,configs[idx].max);audioStop();if(on)audioStart();renderEngines();renderClusters();$('visdetail').textContent=configs[idx].detail})}$('start').onclick=()=>{on=!on;if(on){crankLeft=gear===0&&rpm<100?.75:0;audioStart();}else {crankLeft=0;held=false; audioStop(); release();}$('start').textContent=on?'STOP ENGINE':'START ENGINE';$('start').classList.toggle('on',on);if(!on)$('state').textContent='●  ENGINE OFF'};let braking=false;
 const pedalInputs={pedal:new Set(),brake:new Set()};
 
 function setPedal(id, source, down) {
@@ -1240,17 +1321,54 @@ $('up').onclick=()=>{if(!automatic) shift(1);};
 $('down').onclick=()=>{if(!automatic) shift(-1);};
 
 
+// Free-rev feel, in the same order as configs. spin: full-throttle climb (rpm/s).
+// friction + pumping: fall off the pedal, stronger at high revs (rpm/s).
+// response: seconds for torque to build or die away. lope: idle wander (rpm).
+const revFeel = [
+  {spin:8500,  friction:1800, pumping:3500, response:.060, lope:45},
+  {spin:21000, friction:3000, pumping:9000, response:.030, lope:10},
+  {spin:8500,  friction:1500, pumping:4000, response:.085, lope:35},
+  {spin:10000, friction:1800, pumping:4500, response:.055, lope:18}
+];
+let rpmRate=0, idleClock=0;
+// Crankshaft with no road load. Integrated in small steps so the feel does not
+// change with frame rate.
+function freeRev(dt,c,feel) {
+  const steps=Math.ceil(dt/.004), h=dt/steps;
+  for(let i=0;i<steps;i++) {
+    idleClock+=h;
+    if(th<.2 && rpm<c.idle+300) {
+      // Loosely damped idle control: revs dip past idle, then recover.
+      const wander=feel.lope*(.65*Math.sin(idleClock*7.1)+.35*Math.sin(idleClock*12.7));
+      rpmRate+=(70*(c.idle+wander-rpm)-9*rpmRate)*h;
+    } else {
+      const n=rpm/c.max;
+      // Less torque low down and a little less right at the top.
+      const torque=.55+.45*Math.sin(Math.PI*Math.min(1,.12+.76*n));
+      const demand=feel.spin*torque*th-(feel.friction+feel.pumping*n)*(1-th);
+      rpmRate+=(demand-rpmRate)*(1-Math.exp(-h/feel.response));
+    }
+    rpm+=rpmRate*h;
+    if(rpm>=c.max) { rpm=c.max; rpmRate=Math.min(0,rpmRate); }
+    if(rpm<0) { rpm=0; rpmRate=0; }
+  }
+}
 function advanceDrive(dt,c) {
   if(braking) speed=Math.max(0,speed-30*dt);
   if(automatic && on) selectAutomaticGear(dt);
   const box=transmissions[idx];
   if(!on || gear===0) {
     speed=Math.max(0,speed-(1.2+.033*speed)*dt);
-    const target=on ? c.idle+th*(c.max-c.idle) : 0;
-    const rate=!on ? 4000 : idx===1 ? (held?14000:8500) : (held?26000:13000);
-    rpm+=Math.max(-rate*dt,Math.min(rate*dt,target-rpm));
+    if(on && crankLeft>0) {
+      // Turn over slowly until the sound is ready, then let it catch and flare.
+      idleClock+=dt;
+      rpm=240+45*Math.sin(idleClock*69);rpmRate=0;
+      if(engineSource) crankLeft-=dt;
+    } else if(on) freeRev(dt,c,revFeel[idx]);
+    else { rpm=Math.max(0,rpm-4000*dt); rpmRate=0; }
     return th;
   }
+  rpmRate=0;crankLeft=0;
   const top=gearTopSpeed(gear,box);
   if(shiftState) {
     const change=shiftState;
@@ -1286,7 +1404,7 @@ function tick(t){
   th=braking ? 0 : th+((held&&on?1:0)-th)*Math.min(1,dt*16);
   const load=advanceDrive(dt,c);
   updateHud(dt);
-  $('throttle').textContent=Math.round(th*100)+'%';$('fill').style.width=(th*100)+'%';if(on&&engineSource&&engineGain){const boost=motionSound.update(speed,dt,rpm,load,gear!==0);if(idx===2)$('hemi-boost').textContent=Math.round(18*boost)+' psi';engineSource.update(Math.max(0,rpm),load);engineGain.gain.setTargetAtTime((.035+load*.045)*engineGain.profileScale,audioContext.currentTime,.06);}requestAnimationFrame(tick)}
+  $('throttle').textContent=Math.round(th*100)+'%';$('fill').style.width=(th*100)+'%';if(on&&engineSource&&engineGain){const boost=motionSound.update(speed,dt,rpm,load,gear!==0);if(idx===2)$('hemi-boost').textContent=Math.round(18*boost)+' psi';engineSource.update(Math.max(0,rpm),load);exhaustColour.update(dt,rpm,load,c.max);engineGain.gain.setTargetAtTime((.035+load*.045)*engineGain.profileScale,audioContext.currentTime,.06);}requestAnimationFrame(tick)}
 renderEngines();renderClusters();requestAnimationFrame(tick);
 </script>
 <script id="engine-viewer">

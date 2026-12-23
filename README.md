@@ -2,7 +2,7 @@
 
 A browser engine simulator. Start the engine, then hold the accelerator or Space. Select an engine and shift gears using the controls.
 
-Audio uses a procedural cylinder and exhaust model. Redlines are exaggerated for the simulator, the dashboard is conceptual, and the sounds are not calibrated recordings of the named cars.
+Audio uses a procedural cylinder and exhaust model. The dashboard is conceptual, and the sounds are not calibrated recordings of the named cars.
 
 ## Audio generator
 
