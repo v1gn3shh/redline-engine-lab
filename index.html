@@ -60,14 +60,25 @@ main{padding-top:14px}.eyebrow,.sub{display:none}.title{font-size:clamp(34px,3.4
 @media(min-width:801px){.layout{align-items:start;margin-top:12px}.visual{position:sticky;top:74px;min-height:500px;height:calc(100vh - 252px);max-height:820px}.engine-stage{inset:88px 0 76px}}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.visual{min-height:470px}.engine-stage{inset:150px 0 82px}.bigrev{top:88px;right:20px}.bigrev b{font-size:40px}.engine-name{font-size:25px}.visual-head{left:20px}.shiftbar{left:16px;right:16px;gap:2px}.status{display:none}}
 @media(prefers-reduced-motion:reduce){.shiftbar.limit i{animation:none}.visual:after{display:none}.engine-btn,.pedal{transition:none}}
-</style></head><body><div class="intro-screen" id="intro-screen" role="dialog" aria-modal="true" aria-labelledby="intro-title"><div class="intro-shell"><div class="intro-nav"><div class="intro-logo">REDLINE<i>.</i></div><span>ENGINE LAB &nbsp; / &nbsp; INTERACTIVE EXPERIENCE</span></div><div class="intro-main"><div class="intro-content"><div class="intro-kicker">WELCOME TO THE ENGINE LAB</div><h1 class="intro-title" id="intro-title">HEAR THE<br><em>MACHINE.</em></h1><p class="intro-copy">Choose your engine, take control of the throttle and find out what lives beyond idle.</p><div class="intro-actions"><button class="intro-enter" id="intro-enter">ENTER THE LAB <span aria-hidden="true">↗</span></button><span class="intro-hint">Sound on for the full experience</span></div></div><div class="intro-art" aria-hidden="true"><svg class="intro-dial" viewBox="0 0 500 500"><defs><linearGradient id="intro-ring" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#66756a"/><stop offset=".55" stop-color="#dee5db"/><stop offset="1" stop-color="#df704f"/></linearGradient></defs><circle cx="250" cy="250" r="207" fill="#101613" stroke="#444d46" stroke-width="2"/><circle cx="250" cy="250" r="184" fill="none" stroke="#1f2922" stroke-width="22"/><path d="M 105 365 A 185 185 0 1 1 395 365" fill="none" stroke="url(#intro-ring)" stroke-width="7" stroke-linecap="round"/><g stroke="#c6d0c6" stroke-width="3" opacity=".7"><path d="M 118 350 l 13 -10 M 76 257 l 17 0 M 103 157 l 14 8 M 175 87 l 7 16 M 250 65 l 0 18 M 325 87 l -7 16 M 397 157 l -14 8 M 424 257 l -17 0 M 382 350 l -13 -10"/></g><text x="250" y="220" fill="#89998d" font-size="12" text-anchor="middle" class="intro-dial-text">ENGINE LAB</text><text x="250" y="278" fill="#f1f4ec" font-size="54" text-anchor="middle" class="intro-dial-text">01</text><text x="250" y="304" fill="#df795c" font-size="10" text-anchor="middle" class="intro-dial-text">READY WHEN YOU ARE</text><g class="intro-needle"><path d="M 246 256 L 250 88 L 254 256 Z" fill="#ee714e"/><circle cx="250" cy="250" r="9" fill="#e5eee1"/></g></svg></div></div><div class="intro-bottom"><span>V8 &nbsp; / &nbsp; V10 &nbsp; / &nbsp; HEMI &nbsp; / &nbsp; INLINE 6</span><span>BUILT FOR THE SOUND OF IT &nbsp; ↗</span></div></div></div><header><div class="brand">REDLINE<i>.</i> <span class="tag">Engine lab</span></div><div class="tag">A little closer to the machine &nbsp; / &nbsp; 001</div></header><main><div class="top"><div><div class="eyebrow">THE ENGINE EXPERIENCE &nbsp; / &nbsp; VOL. 01</div><h1 class="title">Find your <br>redline.</h1><div class="sub">Pick an engine. Start it up. Feel every rev.</div></div><div class="status"><span class="dot"></span>INTERACTIVE SOUND EXPERIENCE</div></div><section class="collection"><div class="section-head"><h2>CHOOSE YOUR ENGINE</h2><span class="label">04 CONFIGURATIONS</span></div><div class="engines" id="engines"></div></section><div class="layout"><section class="visual panel"><div class="visual-head"><div class="label">SELECTED CONFIGURATION</div><div class="engine-name" id="model">V8 / CROSS-PLANE</div></div><div class="watermark" aria-hidden="true"></div><div class="shiftbar" aria-hidden="true"></div><div class="bigrev" aria-hidden="true"><b>0</b><span>RPM</span></div><div id="engine-stage" class="engine-stage" tabindex="0" role="group" aria-describedby="orbit-hint"></div>
+.controls-open{border:1px solid var(--line);border-radius:10px;background:#181c22;color:#e8ecf1;padding:9px 16px;font-size:11px;font-weight:700;letter-spacing:.14em}
+.controls-open:hover{border-color:var(--hot)}.side>.controls-open{margin-top:16px;padding:13px}
+.controls{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #ffffff22;border-top:3px solid var(--hot);border-radius:18px;background:#101317;color:#eef1f4;padding:20px 24px;box-shadow:0 40px 90px #000c}
+.controls::backdrop{background:#030406b3;backdrop-filter:blur(5px)}
+.controls-head{display:flex;justify-content:space-between;align-items:center}.controls h2{font:italic 800 30px 'Barlow Condensed';margin:0}
+.controls-head button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#181c22;color:#fff}
+.controls h3{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--hot);margin:18px 0 6px}
+.controls dl{margin:0}.controls dl div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:7px 0;border-bottom:1px solid var(--line)}
+.controls dt{display:flex;gap:5px;flex-wrap:wrap}.controls dd{margin:0;text-align:right;font-size:13px;color:#b9c1c9}
+.controls kbd{min-width:30px;text-align:center;padding:4px 8px;border-radius:6px;background:#232830;border:1px solid #ffffff1f;border-bottom-width:3px;font:700 12px 'DM Sans',sans-serif}
+.controls p{font-size:11px;color:#86909a;margin:16px 0 0}
+</style></head><body><div class="intro-screen" id="intro-screen" role="dialog" aria-modal="true" aria-labelledby="intro-title"><div class="intro-shell"><div class="intro-nav"><div class="intro-logo">REDLINE<i>.</i></div><span>ENGINE LAB &nbsp; / &nbsp; INTERACTIVE EXPERIENCE</span></div><div class="intro-main"><div class="intro-content"><div class="intro-kicker">WELCOME TO THE ENGINE LAB</div><h1 class="intro-title" id="intro-title">HEAR THE<br><em>MACHINE.</em></h1><p class="intro-copy">Choose your engine, take control of the throttle and find out what lives beyond idle.</p><div class="intro-actions"><button class="intro-enter" id="intro-enter">ENTER THE LAB <span aria-hidden="true">↗</span></button><span class="intro-hint">Sound on for the full experience</span></div></div><div class="intro-art" aria-hidden="true"><svg class="intro-dial" viewBox="0 0 500 500"><defs><linearGradient id="intro-ring" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#66756a"/><stop offset=".55" stop-color="#dee5db"/><stop offset="1" stop-color="#df704f"/></linearGradient></defs><circle cx="250" cy="250" r="207" fill="#101613" stroke="#444d46" stroke-width="2"/><circle cx="250" cy="250" r="184" fill="none" stroke="#1f2922" stroke-width="22"/><path d="M 105 365 A 185 185 0 1 1 395 365" fill="none" stroke="url(#intro-ring)" stroke-width="7" stroke-linecap="round"/><g stroke="#c6d0c6" stroke-width="3" opacity=".7"><path d="M 118 350 l 13 -10 M 76 257 l 17 0 M 103 157 l 14 8 M 175 87 l 7 16 M 250 65 l 0 18 M 325 87 l -7 16 M 397 157 l -14 8 M 424 257 l -17 0 M 382 350 l -13 -10"/></g><text x="250" y="220" fill="#89998d" font-size="12" text-anchor="middle" class="intro-dial-text">ENGINE LAB</text><text x="250" y="278" fill="#f1f4ec" font-size="54" text-anchor="middle" class="intro-dial-text">01</text><text x="250" y="304" fill="#df795c" font-size="10" text-anchor="middle" class="intro-dial-text">READY WHEN YOU ARE</text><g class="intro-needle"><path d="M 246 256 L 250 88 L 254 256 Z" fill="#ee714e"/><circle cx="250" cy="250" r="9" fill="#e5eee1"/></g></svg></div></div><div class="intro-bottom"><span>V8 &nbsp; / &nbsp; V10 &nbsp; / &nbsp; HEMI &nbsp; / &nbsp; INLINE 6</span><span>BUILT FOR THE SOUND OF IT &nbsp; ↗</span></div></div></div><header><div class="brand">REDLINE<i>.</i> <span class="tag">Engine lab</span></div><button type="button" class="controls-open" aria-haspopup="dialog">⌨ &nbsp;CONTROLS</button></header><main><div class="top"><div><div class="eyebrow">THE ENGINE EXPERIENCE &nbsp; / &nbsp; VOL. 01</div><h1 class="title">Find your <br>redline.</h1><div class="sub">Pick an engine. Start it up. Feel every rev.</div></div><div class="status"><span class="dot"></span>INTERACTIVE SOUND EXPERIENCE</div></div><section class="collection"><div class="section-head"><h2>CHOOSE YOUR ENGINE</h2><span class="label">04 CONFIGURATIONS</span></div><div class="engines" id="engines"></div></section><div class="layout"><section class="visual panel"><div class="visual-head"><div class="label">SELECTED CONFIGURATION</div><div class="engine-name" id="model">V8 / CROSS-PLANE</div></div><div class="watermark" aria-hidden="true"></div><div class="shiftbar" aria-hidden="true"></div><div class="bigrev" aria-hidden="true"><b>0</b><span>RPM</span></div><div id="engine-stage" class="engine-stage" tabindex="0" role="group" aria-describedby="orbit-hint"></div>
 <div class="engine-toolbar"><span id="orbit-hint">Drag to rotate</span><div class="engine-view-buttons" role="group" aria-label="Model view"><button type="button" id="model-smaller" aria-label="Zoom out">−</button><button type="button" id="model-larger" aria-label="Zoom in">+</button><button type="button" id="model-reset">Reset view</button></div></div>
 <div class="visual-foot"><span id="visdetail">8 CYLINDERS / NATURALLY ASPIRATED</span></div></section><section class="side panel"><div class="side-head"><h2>INSTRUMENT PANEL</h2><span class="live" id="state">● &nbsp; ENGINE OFF</span></div><div class="cluster-picker"><span class="label">CLUSTER</span><select id="cluster" aria-label="Instrument cluster"></select></div><div class="drive-hud" id="dashboard" role="group" aria-label="Driving instruments">
   <div class="hud-stock-caption" id="dash-name"></div>
   <svg xmlns="http://www.w3.org/2000/svg" class="hud-face" id="hud-face" viewBox="0 0 500 230" role="group" aria-label="Speed, engine revolutions and gear"></svg>
   <div id="stock-readings"><span><b id="stock-speed">0</b> <span id="stock-unit">km/h</span></span><span><b id="stock-rpm">0</b> rpm</span><span>Gear <b id="stock-gear">N</b></span></div>
   <div class="hud-bottom"><span id="hud-mode"></span><span id="hud-event"></span><span id="hemi-boost" title="Turbo boost pressure" hidden>0 psi</span><div class="hud-units" role="group" aria-label="Speed units"><button type="button" id="hud-kmh">km/h</button><button type="button" id="hud-mph">mph</button></div></div>
-</div><div class="barline"><span>THROTTLE</span><span id="throttle">0%</span></div><div class="bar"><span id="fill"></span></div><div class="gear-row"><span class="label">GEAR SELECTOR</span><div class="gear-controls"><button id="down" aria-label="Shift down">−</button><span class="gear" id="gear">N</span><button id="up" aria-label="Shift up">+</button></div></div><div class="transmission"><span class="label" id="transmission-label">TRANSMISSION</span><div class="mode-switch" role="group" aria-labelledby="transmission-label"><button id="manual" aria-pressed="true">Manual</button><button id="automatic" aria-pressed="false">Automatic</button></div></div><div id="shift-program" class="transmission" hidden><span class="label" id="program-label">SHIFT PROGRAM</span><div class="mode-switch" role="group" aria-labelledby="program-label"><button id="eco" aria-pressed="true">Eco</button><button id="sport" aria-pressed="false">Sport</button></div></div><button class="start" id="start">START ENGINE</button><div class="pedals"><button class="pedal brake" id="brake" aria-keyshortcuts="ArrowDown">BRAKE</button><button class="pedal" id="pedal" aria-keyshortcuts="Space">ACCELERATE</button></div><p class="hint">Hold either pedal, or use Space to accelerate and ↓ to brake.</p></section></div><p class="note">All engine sounds are synthesised live, cylinder by cylinder; they are not recordings of the named cars. The analog dials keep their printed scales. Auxiliary gauges simulate a warmed-up car.</p></main><script>
+</div><div class="barline"><span>THROTTLE</span><span id="throttle">0%</span></div><div class="bar"><span id="fill"></span></div><div class="gear-row"><span class="label">GEAR SELECTOR</span><div class="gear-controls"><button id="down" aria-label="Shift down" aria-keyshortcuts="Q">−</button><span class="gear" id="gear">N</span><button id="up" aria-label="Shift up" aria-keyshortcuts="E">+</button></div></div><div class="transmission"><span class="label" id="transmission-label">TRANSMISSION</span><div class="mode-switch" role="group" aria-labelledby="transmission-label"><button id="manual" aria-pressed="true" aria-keyshortcuts="M">Manual</button><button id="automatic" aria-pressed="false" aria-keyshortcuts="M">Automatic</button></div></div><div id="shift-program" class="transmission" hidden><span class="label" id="program-label">SHIFT PROGRAM</span><div class="mode-switch" role="group" aria-labelledby="program-label"><button id="eco" aria-pressed="true" aria-keyshortcuts="P">Eco</button><button id="sport" aria-pressed="false" aria-keyshortcuts="P">Sport</button></div></div><button class="start" id="start" aria-keyshortcuts="F">START ENGINE</button><div class="pedals"><button class="pedal brake" id="brake" aria-keyshortcuts="S ArrowDown">BRAKE</button><button class="pedal" id="pedal" aria-keyshortcuts="Space W ArrowUp">ACCELERATE</button></div><button type="button" class="controls-open" aria-haspopup="dialog">⌨ &nbsp;CONTROLS</button></section></div><p class="note">All engine sounds are synthesised live, cylinder by cylinder; they are not recordings of the named cars. The analog dials keep their printed scales. Auxiliary gauges simulate a warmed-up car.</p></main><script>
 const introScreen=document.getElementById('intro-screen'),introEnter=document.getElementById('intro-enter');let introSeen=false;try{introSeen=sessionStorage.getItem('redline-intro-seen')==='yes'}catch{}const introPageSections=document.querySelectorAll('body > header, body > main');if(introSeen){introScreen.hidden=true}else{introPageSections.forEach(section=>section.inert=true);document.body.style.overflow='hidden';introEnter.focus({preventScroll:true})}introEnter.addEventListener('click',()=>{try{sessionStorage.setItem('redline-intro-seen','yes')}catch{}document.body.style.overflow='';introPageSections.forEach(section=>section.inert=false);introScreen.classList.add('is-leaving');setTimeout(()=>{introScreen.hidden=true;document.getElementById('start').focus({preventScroll:true})},550)});
 const configs=[{name:'V8',desc:'Cross-plane · 6.2L',detail:'8 CYLINDERS / NATURALLY ASPIRATED',max:7000,cyl:8,idle:750},{name:'V10',desc:'Lexus LFA · 4.8L',detail:'10 CYLINDERS / NATURALLY ASPIRATED',max:9000,cyl:10,idle:850},{name:'HEMI V8',desc:'6.4L · Twin turbo',detail:'CROSS-PLANE V8 / TWIN TURBO',max:6500,idle:760,cyl:8},{name:'INLINE 6',desc:'RB26-inspired · 2.6L',detail:'6 CYLINDERS / TURBOCHARGED',max:8000,cyl:6,idle:700}];let idx=0,on=false,held=false,rpm=0,th=0,gear=0,speed=0; // Audio generator: Antonio-R1, MIT License (license text below).
 function registerEngines(AudioWorkletProcessor, registerProcessor, sampleRate) {
@@ -377,24 +388,44 @@ function createExhaustColour(context,input,output,selected) {
   };
 }
 
-// Starter motor: a geared whine that sags each time a piston comes up on compression.
+// Starter motor: the solenoid clacks in, then a geared whine sags each time a
+// piston comes up on compression. Returns a function that switches it off.
 function playStarter(context,output,seconds) {
-  const now=context.currentTime, motor=context.createOscillator(), chug=context.createOscillator();
-  const depth=context.createGain(), body=context.createGain(), band=context.createBiquadFilter();
-  const level=context.createGain();
-  motor.type='sawtooth';motor.frequency.setValueAtTime(150,now);
-  motor.frequency.linearRampToValueAtTime(215,now+seconds);
-  chug.type='sine';chug.frequency.value=11;
-  depth.gain.value=.45;body.gain.value=.55;
-  band.type='bandpass';band.frequency.value=700;band.Q.value=.9;
-  level.gain.setValueAtTime(0,now);
-  level.gain.linearRampToValueAtTime(.16,now+.03);
-  level.gain.setValueAtTime(.16,now+seconds-.08);
-  level.gain.linearRampToValueAtTime(0,now+seconds);
-  chug.connect(depth);depth.connect(body.gain);
-  motor.connect(band);band.connect(body);body.connect(level);level.connect(output);
-  motor.onended=()=>{motor.disconnect();chug.disconnect();level.disconnect();};
-  motor.start(now);chug.start(now);motor.stop(now+seconds);chug.stop(now+seconds);
+  const now=context.currentTime, nodes=[];
+  const add=node=>{nodes.push(node);return node;};
+  const level=add(context.createGain());
+  level.gain.setValueAtTime(0,now);level.gain.linearRampToValueAtTime(.2,now+.04);
+  level.connect(output);
+  // Volume and pitch dip together on every compression stroke.
+  const chug=add(context.createOscillator()), dip=add(context.createGain()), sag=add(context.createGain());
+  const body=add(context.createGain());
+  chug.type='triangle';chug.frequency.value=9;
+  dip.gain.value=.5;sag.gain.value=-28;body.gain.value=.6;
+  chug.connect(dip);dip.connect(body.gain);chug.connect(sag);body.connect(level);
+  for(const [type,hz,q,band] of [['sawtooth',165,1.1,750],['square',41,.8,160],['sawtooth',990,6,2100]]) {
+    const motor=add(context.createOscillator()), filter=add(context.createBiquadFilter());
+    motor.type=type;
+    motor.frequency.setValueAtTime(hz*.6,now);motor.frequency.exponentialRampToValueAtTime(hz,now+.18);
+    sag.connect(motor.detune);
+    filter.type='bandpass';filter.frequency.value=band;filter.Q.value=q;
+    motor.connect(filter);filter.connect(body);
+  }
+  const click=add(context.createBufferSource()), clack=context.createBuffer(1,Math.round(context.sampleRate*.05),context.sampleRate);
+  const data=clack.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*Math.exp(-i/(context.sampleRate*.006));
+  click.buffer=clack;click.connect(output);
+  const sources=nodes.filter(node=>node.start);
+  sources.forEach(node=>node.start(now));
+  let stopped=false;
+  const stop=(at=context.currentTime)=>{
+    if(stopped) return;
+    stopped=true;
+    level.gain.setTargetAtTime(0,at,.03);
+    sources.forEach(node=>{try{node.stop(at+.2);}catch{}});
+    chug.onended=()=>nodes.forEach(node=>node.disconnect());
+  };
+  if(seconds) stop(now+seconds);
+  return stop;
 }
 
 function loadAudioThread(context) {
@@ -804,8 +835,8 @@ function updateHud(dt=0){
   moveNeedle(dt,'rpm','vr',dialRpm);moveNeedle(dt,'speed','vs',dialSpeed);
   turn(ref.tach,angleAt(scales.tach,needle.rpm/1000));
   if(scales.speed)turn(ref.speed,angleAt(scales.speed,needle.speed));
-  document.querySelector('.drive-hud').classList.toggle('lit',on);
-  const starting=on&&(crankLeft>0||needle.sweep>0);
+  document.querySelector('.drive-hud').classList.toggle('lit',on||!!ignition);
+  const starting=!!ignition||(on&&(crankLeft>0||needle.sweep>0));
   for(const [name,lit] of [['engine',starting],['oil',starting],['battery',starting],
       ['shift',starting||(on&&rpm>configs[idx].max*.93)]]) ref['lamp-'+name]?.classList.toggle('on',lit);
   put($('stock-speed'),road);put($('stock-unit'),unit);put($('stock-rpm'),rev);
@@ -861,7 +892,6 @@ function release() {
     setPedal(id,'keyboard',false);
   }
 }
-function press() { if(on) setPedal('pedal','keyboard',true); }
 for(const id of Object.keys(pedalInputs)) {
   const button=$(id);
   button.addEventListener('pointerdown',e=>{
@@ -884,27 +914,77 @@ for(const id of Object.keys(pedalInputs)) {
   });
   button.addEventListener('blur',()=>setPedal(id,'enter',false));
 }
-window.addEventListener('blur',release);
-document.addEventListener('visibilitychange',()=>{if(document.hidden) release();});
+window.addEventListener('blur',()=>{letGoOfKey();release();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden) {letGoOfKey();release();}});
+// Hold F to work the starter. The engine catches if the key is held long
+// enough; letting go early leaves it dead, as in a car.
+const crankNeeded=950;
+let ignition=null;
+function turnKey() {
+  if(on||ignition) return;
+  if(!audioContext||audioContext.state==='closed') {
+    audioContext=new (window.AudioContext||window.webkitAudioContext)();
+    workletReady=null;
+  }
+  audioContext.resume();
+  ignition={stop:playStarter(audioContext,audioContext.destination),timer:setTimeout(catchEngine,crankNeeded)};
+  needle.sweep=1.1;
+  $('state').textContent='●  CRANKING';
+}
+function letGoOfKey() {
+  if(!ignition) return;
+  clearTimeout(ignition.timer);ignition.stop();ignition=null;
+  needle.sweep=0;
+  $('state').textContent='●  ENGINE OFF';
+}
+function catchEngine() {
+  ignition.stop();ignition=null;
+  const sweep=needle.sweep;
+  rpm=Math.max(rpm,260);
+  $('start').click();
+  // Already turning, so it fires straight away and flares before settling.
+  crankLeft=0;rpmRate=11000;needle.sweep=sweep;
+}
+
+// Each key is its own pedal source, so letting go of one of two held keys
+// does not lift the pedal.
+const gasKeys=['Space','ArrowUp','KeyW'], brakeKeys=['ArrowDown','KeyS'];
+const viewKeys={ArrowLeft:-.14,KeyA:-.14,ArrowRight:.14,KeyD:.14};
 window.addEventListener('keydown',e=>{
-  if(e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('select,input,textarea') || !introScreen.hidden) return;
-  if(e.code==='Space' && e.target===$('brake')) {
+  if(e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('select,input,textarea,dialog') || !introScreen.hidden) return;
+  // Shift with up or down tilts the engine instead of using the pedals.
+  if(e.shiftKey && (e.code==='ArrowUp'||e.code==='ArrowDown')) {
+    e.preventDefault();window.turnEngine?.(0,e.code==='ArrowUp'?.1:-.1);
+  } else if(e.code==='Space' && e.target===$('brake')) {
     e.preventDefault();
-    setPedal('brake','space',true);
-  } else if(e.code==='Space' && on) {
+    setPedal('brake',e.code,true);
+  } else if(gasKeys.includes(e.code)) {
+    if(e.code!=='Space'||on) e.preventDefault();
+    if(on) setPedal('pedal',e.code,true);
+  } else if(brakeKeys.includes(e.code)) {
     e.preventDefault();
-    press();
-  } else if(e.code==='ArrowDown') {
+    setPedal('brake',e.code,true);
+  } else if(e.code==='KeyF') {
     e.preventDefault();
-    setPedal('brake','keyboard',true);
+    if(!e.repeat) turnKey();
+  } else if(e.code==='KeyM') {
+    e.preventDefault();
+    if(!e.repeat) setMode(!automatic);
+  } else if(e.code==='KeyP') {
+    e.preventDefault();
+    if(!e.repeat && automatic) setProgram(!sport);
+  } else if(e.code==='KeyE'||e.code==='KeyQ') {
+    e.preventDefault();
+    if(!e.repeat) $(e.code==='KeyE'?'up':'down').click();
+  } else if(e.code in viewKeys) {
+    e.preventDefault();
+    window.turnEngine?.(viewKeys[e.code],0);
   }
 });
 window.addEventListener('keyup',e=>{
-  if(e.code==='Space') {
-    setPedal('pedal','keyboard',false);
-    setPedal('brake','space',false);
-  }
-  if(e.code==='ArrowDown') setPedal('brake','keyboard',false);
+  if(e.code==='KeyF') letGoOfKey();
+  setPedal('pedal',e.code,false);
+  setPedal('brake',e.code,false);
 });
 
 // First-gear road speed at redline and relative gearbox ratios are simulator
@@ -1027,6 +1107,11 @@ function freeRev(dt,c,feel) {
   }
 }
 function advanceDrive(dt,c) {
+  if(ignition) {
+    idleClock+=dt;
+    rpm=240+55*Math.sin(idleClock*57);rpmRate=0;
+    return 0;
+  }
   if(braking) speed=Math.max(0,speed-30*dt);
   if(automatic && on) selectAutomaticGear(dt);
   const box=transmissions[idx];
@@ -1080,9 +1165,14 @@ function tick(t){
   $('throttle').textContent=Math.round(th*100)+'%';$('fill').style.width=(th*100)+'%';if(on&&engineSource&&engineGain){const boost=motionSound.update(speed,dt,rpm,load,gear!==0);if(idx===2)$('hemi-boost').textContent=Math.round(18*boost)+' psi';engineSource.update(Math.max(0,rpm),load);exhaustColour.update(dt,rpm,load,c.max);engineGain.gain.setTargetAtTime((.035+load*.045)*engineGain.profileScale,audioContext.currentTime,.06);}requestAnimationFrame(tick)}
 renderEngines();renderClusters();requestAnimationFrame(tick);
 </script>
+<dialog class="controls" id="controls" aria-labelledby="controls-title"><div class="controls-head"><h2 id="controls-title">CONTROLS</h2><form method="dialog"><button aria-label="Close controls">✕</button></form></div><section><h3>Engine</h3><dl><div><dt><kbd>F</kbd></dt><dd>Hold to crank and start</dd></div><div><dt><kbd>Space</kbd><kbd>W</kbd><kbd>↑</kbd></dt><dd>Accelerate (hold)</dd></div><div><dt><kbd>S</kbd><kbd>↓</kbd></dt><dd>Brake (hold)</dd></div></dl></section><section><h3>Gearbox</h3><dl><div><dt><kbd>E</kbd></dt><dd>Shift up (manual)</dd></div><div><dt><kbd>Q</kbd></dt><dd>Shift down (manual)</dd></div><div><dt><kbd>M</kbd></dt><dd>Manual / automatic</dd></div><div><dt><kbd>P</kbd></dt><dd>Eco / Sport (automatic)</dd></div></dl></section><section><h3>3D engine</h3><dl><div><dt><kbd>A</kbd><kbd>←</kbd></dt><dd>Turn left</dd></div><div><dt><kbd>D</kbd><kbd>→</kbd></dt><dd>Turn right</dd></div><div><dt><kbd>Shift</kbd><kbd>↑ ↓</kbd></dt><dd>Tilt</dd></div><div><dt><kbd>+</kbd><kbd>−</kbd></dt><dd>Zoom, after clicking the engine</dd></div><div><dt><kbd>Home</kbd></dt><dd>Reset view, after clicking the engine</dd></div></dl></section><p>On a phone, use the on-screen buttons and drag the engine to turn it. Stop the engine with the Stop button.</p></dialog>
 <script id="showroom">
 (()=>{
 const accents=['#ff4d2e','#3d8bff','#ff8a1f','#ff2f6d'], marks=['V8','V10','HEMI','I6'];
+const panel=document.getElementById('controls');
+document.querySelectorAll('.controls-open').forEach(button=>button.onclick=()=>{letGoOfKey();release();panel.showModal();});
+// A click on the dimmed page around the panel closes it.
+panel.addEventListener('click',e=>{if(e.target===panel)panel.close();});
 const root=document.documentElement, mark=document.querySelector('.watermark');
 const bar=document.querySelector('.shiftbar'), big=document.querySelector('.bigrev b');
 for(let i=0;i<28;i++) {
@@ -1679,7 +1769,7 @@ window.setEngineModel=i=>{
   revision++;stopBuild();selected=i;mesh=null;
   if(pointer!==null && stage.hasPointerCapture(pointer))stage.releasePointerCapture(pointer);
   pointer=null;stage.classList.remove('is-dragging');
-  stage.setAttribute('aria-label','3D model of the '+names[i]+'. Use arrow keys to rotate, plus and minus to zoom, and Home to reset.');
+  stage.setAttribute('aria-label','3D model of the '+names[i]+'. Use left and right arrows or A and D to rotate, Shift with up or down to tilt, plus and minus to zoom, and Home to reset.');
   resetView();
 };
 let px=0,py=0;
@@ -1696,10 +1786,11 @@ stage.addEventListener('pointermove',e=>{
 function endDrag(e){if(e.pointerId===pointer){pointer=null;stage.classList.remove('is-dragging');schedulePaint();}}
 for(const type of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(type,endDrag);
 stage.addEventListener('keydown',e=>{
-  const delta={ArrowLeft:[-.14,0],ArrowRight:[.14,0],ArrowUp:[0,.10],ArrowDown:[0,-.10],'+':[0,0,1.15],'=':[0,0,1.15],'-':[0,0,1/1.15]};
+  const delta={'+':[0,0,1.15],'=':[0,0,1.15],'-':[0,0,1/1.15]};
   if(e.key==='Home'){e.preventDefault();e.stopPropagation();resetView();}
   else if(delta[e.key]){e.preventDefault();e.stopPropagation();moveView(...delta[e.key]);}
 });
+window.turnEngine=(dx,dy)=>moveView(dx,dy);
 document.getElementById('model-smaller').onclick=()=>moveView(0,0,1/1.18);
 document.getElementById('model-larger').onclick=()=>moveView(0,0,1.18);
 document.getElementById('model-reset').onclick=resetView;
