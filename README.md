@@ -2,11 +2,7 @@
 
 A browser engine simulator. Start the engine, then hold the accelerator or Space. Select an engine and shift gears using the controls.
 
-Audio uses a procedural cylinder and exhaust model. The dashboard is conceptual, and the sounds are not calibrated recordings of the named cars.
-
-## Audio generator
-
-The audio worklet in `index.html` is adapted from [engine-sound-generator](https://github.com/Antonio-R1/engine-sound-generator) by Antonio-R1, Copyright (c) 2021-2022, licensed under the MIT License. The full license is included in `index.html` next to the source.
+Engine sounds are synthesised live in `index.html`, one firing event per cylinder through modelled exhaust pipes and mufflers. They are not recordings of the named cars. The dashboard is conceptual.
 
 The `audio` folder contains recordings retained from earlier previews; the current simulator does not use them. Their original licenses and credits remain in `audio/CREDITS.md` and the repository history.
 
