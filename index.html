@@ -388,44 +388,76 @@ function createExhaustColour(context,input,output,selected) {
   };
 }
 
-// Starter motor: the solenoid clacks in, then a geared whine sags each time a
-// piston comes up on compression. Returns a function that switches it off.
-function playStarter(context,output,seconds) {
-  const now=context.currentTime, nodes=[];
-  const add=node=>{nodes.push(node);return node;};
-  const level=add(context.createGain());
-  level.gain.setValueAtTime(0,now);level.gain.linearRampToValueAtTime(.2,now+.04);
-  level.connect(output);
-  // Volume and pitch dip together on every compression stroke.
-  const chug=add(context.createOscillator()), dip=add(context.createGain()), sag=add(context.createGain());
-  const body=add(context.createGain());
-  chug.type='triangle';chug.frequency.value=9;
-  dip.gain.value=.5;sag.gain.value=-28;body.gain.value=.6;
-  chug.connect(dip);dip.connect(body.gain);chug.connect(sag);body.connect(level);
-  for(const [type,hz,q,band] of [['sawtooth',165,1.1,750],['square',41,.8,160],['sawtooth',990,6,2100]]) {
-    const motor=add(context.createOscillator()), filter=add(context.createBiquadFilter());
-    motor.type=type;
-    motor.frequency.setValueAtTime(hz*.6,now);motor.frequency.exponentialRampToValueAtTime(hz,now+.18);
-    sag.connect(motor.detune);
-    filter.type='bandpass';filter.frequency.value=band;filter.Q.value=q;
-    motor.connect(filter);filter.connect(body);
+// Starter motor, built sample by sample. The pinion whine and the piston strokes
+// share one clock, so the motor audibly strains and sags into each compression.
+function crankSamples(rate,cylinders,seconds) {
+  const out=new Float32Array(Math.round(rate*seconds));
+  const strokes=230/60*cylinders/2;          // compressions per second at 230 rpm
+  let stroke=0, mesh=0, armature=0, grit=0, low=0, thud=1, weight=1, puff=0;
+  for(let i=0;i<out.length;i++) {
+    const t=i/rate, spin=Math.min(1,Math.max(0,(t-.035)/.14));
+    // Load builds towards top dead centre, then lets go.
+    const load=Math.pow(.5-.5*Math.cos(2*Math.PI*stroke),2.2);
+    const speed=spin*(1.12-.46*load*weight);
+    const before=stroke;
+    stroke+=strokes*speed/rate;
+    if(before<.56 && stroke>=.56) thud=0;
+    if(stroke>=1) { stroke-=1;weight=.8+Math.random()*.35; }
+    mesh+=2*Math.PI*540*speed/rate;armature+=47*speed/rate;
+    const noise=Math.random()*2-1;
+    grit+=.35*(noise-grit);low+=.02*(noise-low);
+    const teeth=Math.pow(.5+.5*Math.sin(mesh),3);
+    const whine=Math.sin(mesh)*.34+Math.sin(2.01*mesh)*.2+Math.sin(3.98*mesh)*.11;
+    const brush=(noise-grit)*(.06+.2*teeth);
+    const drone=((armature%1)*2-1)*.16;
+    let sample=(whine+brush+drone)*spin*(.55+.75*load*weight);
+    // The piston clearing compression thumps the whole block.
+    thud+=1/rate;
+    puff=Math.exp(-thud/.028)*spin;
+    sample+=puff*weight*(Math.sin(2*Math.PI*68*thud)*.8+low*3.2);
+    // Solenoid throws the pinion into the ring gear: two hard clacks.
+    for(const [at,size] of [[0,1],[.028,.7]]) if(t>=at) {
+      const age=t-at;
+      sample+=size*Math.exp(-age/.006)*(noise*.9+Math.sin(2*Math.PI*1900*age)*.5);
+    }
+    out[i]=Math.tanh(sample*1.1)*.75;
   }
-  const click=add(context.createBufferSource()), clack=context.createBuffer(1,Math.round(context.sampleRate*.05),context.sampleRate);
-  const data=clack.getChannelData(0);
-  for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*Math.exp(-i/(context.sampleRate*.006));
-  click.buffer=clack;click.connect(output);
-  const sources=nodes.filter(node=>node.start);
-  sources.forEach(node=>node.start(now));
-  let stopped=false;
-  const stop=(at=context.currentTime)=>{
-    if(stopped) return;
-    stopped=true;
-    level.gain.setTargetAtTime(0,at,.03);
-    sources.forEach(node=>{try{node.stop(at+.2);}catch{}});
-    chug.onended=()=>nodes.forEach(node=>node.disconnect());
+  return out;
+}
+// The first cylinders light unevenly while the starter whirls free and runs down.
+function catchSamples(rate) {
+  const out=new Float32Array(Math.round(rate*.55));
+  let low=0, mesh=0;
+  const fires=[[0,.55],[.085,.8],[.15,.65],[.2,1],[.245,.8],[.285,.9]];
+  for(let i=0;i<out.length;i++) {
+    const t=i/rate, noise=Math.random()*2-1;
+    low+=.06*(noise-low);
+    let sample=0;
+    for(const [at,size] of fires) if(t>=at) {
+      const age=t-at;
+      sample+=size*Math.exp(-age/.035)*(Math.sin(2*Math.PI*84*age)*.6+low*3+noise*.12*Math.exp(-age/.008));
+    }
+    mesh+=2*Math.PI*(760-900*t)/rate;
+    sample+=Math.sin(mesh)*.16*Math.exp(-t/.11);
+    out[i]=Math.tanh(sample*1.2)*.7*Math.min(1,(.55-t)/.1);
+  }
+  return out;
+}
+function playSamples(context,output,samples,level) {
+  const source=context.createBufferSource(), gain=context.createGain();
+  const buffer=context.createBuffer(1,samples.length,context.sampleRate);
+  buffer.getChannelData(0).set(samples);
+  source.buffer=buffer;gain.gain.value=level;
+  source.connect(gain);gain.connect(output);
+  source.onended=()=>{source.disconnect();gain.disconnect();};
+  source.start();
+  return ()=>{
+    gain.gain.setTargetAtTime(0,context.currentTime,.025);
+    try{source.stop(context.currentTime+.15);}catch{}
   };
-  if(seconds) stop(now+seconds);
-  return stop;
+}
+function playStarter(context,output,seconds) {
+  return playSamples(context,output,crankSamples(context.sampleRate,configs[idx].cyl,seconds||1.3),.42);
 }
 
 function loadAudioThread(context) {
@@ -918,7 +950,7 @@ window.addEventListener('blur',()=>{letGoOfKey();release();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden) {letGoOfKey();release();}});
 // Hold F to work the starter. The engine catches if the key is held long
 // enough; letting go early leaves it dead, as in a car.
-const crankNeeded=950;
+const crankNeeded=1100;
 let ignition=null;
 function turnKey() {
   if(on||ignition) return;
@@ -939,6 +971,7 @@ function letGoOfKey() {
 }
 function catchEngine() {
   ignition.stop();ignition=null;
+  playSamples(audioContext,audioContext.destination,catchSamples(audioContext.sampleRate),.5);
   const sweep=needle.sweep;
   rpm=Math.max(rpm,260);
   $('start').click();
@@ -1109,7 +1142,7 @@ function freeRev(dt,c,feel) {
 function advanceDrive(dt,c) {
   if(ignition) {
     idleClock+=dt;
-    rpm=240+55*Math.sin(idleClock*57);rpmRate=0;
+    rpm=230+55*Math.sin(idleClock*2*Math.PI*230/60*c.cyl/2);rpmRate=0;
     return 0;
   }
   if(braking) speed=Math.max(0,speed-30*dt);
