@@ -1,6 +1,6 @@
 # Redline Engine Lab
 
-A browser engine simulator. Start the engine, then hold the accelerator or Space. Select an engine and shift gears using the controls.
+A browser engine simulator. Start the engine, then hold the accelerator. Keys: Space, W or ↑ accelerate; S or ↓ brake; Q and E shift down and up; A/D or ←/→ turn the engine. Hold F to crank and start the engine; M switches between manual and automatic. In automatic, P switches between Eco and Sport. Select an engine and shift gears using the controls.
 
 Engine sounds are synthesised live in `index.html`, one firing event per cylinder through modelled exhaust pipes and mufflers. They are not recordings of the named cars. The dashboard is conceptual.
 
